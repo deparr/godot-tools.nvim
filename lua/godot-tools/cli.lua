@@ -3,7 +3,15 @@ local M = {}
 ---@param cmd_line string
 ---@return string cmd_name, string[] args, boolean bang
 local function parse(cmd_line)
-  local split = vim.split(vim.trim(cmd_line), "%s+")
+  -- HACK: replace escaped spaces with "\\x20" and then add them back
+  -- as regular spaces to support escaped spaces
+  local split = vim.split(vim.trim(cmd_line):gsub("%\\ ", "\\x20"), "%s+")
+  split = vim
+    .iter(split)
+    :map(function(x)
+      return (x:gsub("\\x20", " "))
+    end)
+    :totable()
   local bang = false
   if vim.startswith(cmd_line, "Godot") then
     local godot = table.remove(split, 1)
@@ -136,6 +144,12 @@ local commands = {
       if #args == 1 then
         local names = require("godot-tools.project").runnable_preset_names()
         candidates = list_complete(args[1], names)
+        candidates = vim
+          .iter(candidates)
+          :map(function(x)
+            return vim.fn.escape(x, " ")
+          end)
+          :totable()
       elseif #args == 2 then
         candidates = list_complete(args[2], { "debug", "release" })
       elseif #args == 3 then
