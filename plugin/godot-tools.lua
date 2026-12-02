@@ -16,19 +16,24 @@ end, {
 
 do
   local function post_startup()
-    local project = require "godot-tools.project"
     local config = require "godot-tools.config"
     ---@diagnostic disable-next-line unecessary-if
-    if project.root and config.editor.auto_connect then
-      require("godot-tools.editor").connect()
+    if config.editor.auto_connect then
+      local project = require "godot-tools.project"
+      if project.root then
+        require("godot-tools.editor").connect()
+      end
     end
 
-    if project.root and config.project.auto_watch then
-      require("godot-tools.project").start_watch()
+    if config.project.auto_watch then
+      local project = require "godot-tools.project"
+      if project.root then
+        require("godot-tools.project").start_watch()
+      end
     end
   end
 
-  if not vim.v.vim_did_enter then
+  if vim.v.vim_did_enter == 0 then
     vim.api.nvim_create_autocmd("VimEnter", {
       callback = post_startup,
       once = true,
