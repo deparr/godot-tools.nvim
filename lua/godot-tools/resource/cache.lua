@@ -21,6 +21,19 @@ function M.get(key)
   return entry.data
 end
 
+---@type uv.uv_timer_t?
+local timer
+
+local function init_pruner()
+  local delay = M.entry_ttl * 2000
+  timer = vim.uv.new_timer()
+  if timer then
+    timer:start(delay, delay, function()
+      M.clear_invalid()
+    end)
+  end
+end
+
 ---@param key string
 ---@param data gdtools.Resource|gdtools.Scene
 function M.set(key, data)
@@ -28,6 +41,9 @@ function M.set(key, data)
     time = os.time(),
     data = data,
   }
+  if not timer then
+    init_pruner()
+  end
 end
 
 function M.clear_invalid()
@@ -39,22 +55,9 @@ function M.clear_invalid()
   end
 end
 
----@type uv.uv_timer_t
-local timer
-
 ---@return string[], boolean?
 function M.stats()
   return vim.tbl_keys(entries), timer and (timer:is_active())
-end
-
-do
-  local delay = M.entry_ttl * 2000
-  timer = vim.uv.new_timer()
-  if timer then
-    timer:start(delay, delay, function()
-      M.clear_invalid()
-    end)
-  end
 end
 
 return M
