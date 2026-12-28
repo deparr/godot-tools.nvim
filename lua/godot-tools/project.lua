@@ -145,7 +145,7 @@ function M.start_watch()
   if not handle or not debounce then
     log.error "Unable to create watch event see health check"
     watch_state.status = "error"
-    watch_state.last_error = handleerr or timererr
+    watch_state.last_error = handlerr or timererr
     return
   end
 
@@ -185,6 +185,7 @@ function M.start_watch()
 end
 
 function M.stop_watch()
+  local log = require "godot-tools.log"
   if watch_state.status ~= "active" then
     return
   end
