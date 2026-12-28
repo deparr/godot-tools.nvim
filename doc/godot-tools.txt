@@ -88,31 +88,31 @@ Runs the scene specified by {ref}. {ref} can be a regular path,
 godot `res://` path, or godot `uid://`.
 Equivalent to |godot-tools-run.scene|.
 
+                                                                  *:Godot_rerun*
 >vim
-    :Godot! run
+    :Godot rerun
 <
-With bang, `run` reruns the previously run scene.
-Equivalent to |godot-tools-run.last|
+Use `rerun` to run the previously run scene again.
+Equivalent to |godot-tools-run.last|.
 
                                                                 *:Godot_preview*
 >vim
     :Godot preview
 <
-With no arguments, `preview` renders the current `tscn` file
-in a vertical split.
+With no arguments, `preview` renders the current buffer in a
+vertical split, if it contains a `tscn` file.
+
+If the current buffer is not a `tscn` file, a picker is opened
+to select one.
 
 >vim
     :Godot preview {path}
 <
-Opens {path} in the current window and renders a preview in a vertical split.
-{path} must be a `tscn` file.
+If {path} is a `tscn` file, opens it in the current window and renders
+a preview in a vertical split.
 
->vim
-    :Godot! preview {query}
-<
-Opens a picker of `tscn` files and renders the selected file
-in a vertical split.
-If given, {query} is passed to the picker as an initial filter.
+Otherwise, a `tscn` file picker is opened with {path} as the initial query.
+The selected file is opened and rendered in a vertical split.
 
                                                                 *:Godot_connect*
 >vim
@@ -199,14 +199,14 @@ main()                                                    *godot-tools-run.main*
 last()                                                    *godot-tools-run.last*
     Reruns the previously run scene.
 
-    Equivalent to `:Godot! run
+    Equivalent to `:Godot rerun`
 
     See |godot-tools-run.scene| for more detail on running scenes.
 
 scene({ref})                                             *godot-tools-run.scene*
     Run the scene specifed by `ref`
 
-    Equivalent to `:Godot run
+    Equivalent to `:Godot run`
 
     Parameters: ~
       • {ref}  (`gdtools.Ref`) scene to run. prefers uid if both uid and path
@@ -214,7 +214,7 @@ scene({ref})                                             *godot-tools-run.scene*
 
     Examples: ~
 >vim
-    :Godot scene scenes/preview_test.tscn
+    :Godot run scenes/preview_test.tscn
 <>lua
     require("godot-tools.run").scene({uid = "uid://cbxqe5hrgubmo"})
     require("godot-tools.run").scene({path = "res://scenes/preview_test.tscn"})
@@ -366,7 +366,8 @@ godot-tools does not modify or add to your lsp configurations.
 Though if you need one, here's a simple gdscript lsp config:
 >lua
     return {
-      -- this is the default host + port, see Editor Settings > Network > Language Server
+      -- this is the default host + port,
+      -- see Editor Settings > Network > Language Server
       cmd = vim.lsp.rpc.connect("127.0.0.1", 6005),
       filetypes = { "gdscript" },
       root_markers = { "project.godot" },

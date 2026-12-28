@@ -1,7 +1,7 @@
 local M = {}
 
 ---@param cmd_line string
----@return string cmd_name, string[] args, boolean bang
+---@return string cmd_name, string[] args
 local function parse(cmd_line)
   -- HACK: replace escaped spaces with "\\x20" and then add them back
   -- as regular spaces to support escaped spaces
@@ -12,16 +12,14 @@ local function parse(cmd_line)
       return (x:gsub("\\x20", " "))
     end)
     :totable()
-  local bang = false
   if vim.startswith(cmd_line, "Godot") then
-    local godot = table.remove(split, 1)
-    bang = godot:sub(-1) == "!"
+    table.remove(split, 1)
   end
   -- for completions
   if cmd_line:sub(-1) == " " then
     split[#split + 1] = ""
   end
-  return table.remove(split, 1) or "", split, bang
+  return table.remove(split, 1) or "", split
 end
 
 ---@param lead string
@@ -68,57 +66,57 @@ local commands = {
   },
   run = {
     fn = function(ctx)
-      if #ctx.args < 1 and not ctx.bang then
+      if #ctx.args < 1 then
         -- todo this should be a generic 'find' module
         require("godot-tools.telescope").find_tscn(require("godot-tools.run").scene, { rich_preview = true })
         return
       end
-      if ctx.bang then
-        require("godot-tools.run").last()
-      else
-        local arg = ctx.args[1] or ""
-        local ref = vim.startswith(arg, "uid://") and { uid = arg }
-          or { path = require("godot-tools.resource").path(arg) }
-        require("godot-tools.run").scene(ref)
-      end
+      local arg = ctx.args[1] or ""
+      local ref = vim.startswith(arg, "uid://") and { uid = arg }
+        or { path = require("godot-tools.resource").path(arg) }
+      require("godot-tools.run").scene(ref)
     end,
     nargs = 0,
-    complete = function(args, bang)
-      return bang and nil or scene_complete(args[#args])
+    complete = function(args)
+      return scene_complete(args[#args])
     end,
+  },
+  rerun = {
+    fn = function(_ctx)
+      require("godot-tools.run").last()
+    end,
+    nargs = 0,
   },
   preview = {
     fn = function(ctx)
       local path = ctx.args[1]
-      if ctx.bang then
-        require("godot-tools.telescope").find_tscn(function(ref)
-          local selection = ref.path or error "this is gonna be annoying to fix 😜"
-          selection = selection:sub(#"res://" + 1)
-          local bufnr = vim.fn.bufadd(vim.fs.normalize(selection))
-          vim.api.nvim_win_set_buf(0, bufnr)
-          require("godot-tools.preview").scene_file(selection)
-        end, nil, { default_text = path and path or nil })
-        return
-      end
-      if path then
-        if vim.fs.ext(path) ~= "tscn" then
-          require("godot-tools.log").error("can't preview non tscn file: %s", path)
-          return
-        end
+      if path and vim.fs.ext(path) == "tscn" then
         local bufnr = vim.fn.bufadd(vim.fs.normalize(path))
         vim.api.nvim_win_set_buf(0, bufnr)
         require("godot-tools.preview").scene_file(path)
-      else
-        require("godot-tools.preview").scene_buffer()
+        return
       end
+
+      if not path and require("godot-tools.util").buf_is_ext(0, "tscn") then
+        require("godot-tools.preview").scene_buffer()
+        return
+      end
+
+      require("godot-tools.telescope").find_tscn(function(ref)
+        local selection = ref.path or error "this is gonna be annoying to fix 😜"
+        selection = selection:sub(#"res://" + 1)
+        local bufnr = vim.fn.bufadd(vim.fs.normalize(selection))
+        vim.api.nvim_win_set_buf(0, bufnr)
+        require("godot-tools.preview").scene_file(selection)
+      end, nil, { default_text = path })
     end,
     nargs = 0,
-    complete = function(args, bang)
-      return bang and nil or scene_complete(args[#args])
+    complete = function(args)
+      return scene_complete(args[#args])
     end,
   },
   editor = {
-    fn = function(ctx)
+    fn = function(_ctx)
       require("godot-tools.run").editor()
     end,
     nargs = 0,
@@ -133,7 +131,7 @@ local commands = {
       end
       local presets = require("godot-tools.project").runnable_preset_names()
       if not presets or #presets == 0 then
-        require("godot-tools.log").error("unable to find any export presets")
+        require("godot-tools.log").error "unable to find any export presets"
         return
       end
       vim.ui.select(presets, { prompt = "Export a Preset:" }, function(choice)
@@ -143,7 +141,7 @@ local commands = {
       end)
     end,
     nargs = 0,
-    complete = function(args, bang)
+    complete = function(args)
       local candidates
       if #args == 1 then
         local names = require("godot-tools.project").runnable_preset_names() or {}
@@ -174,16 +172,18 @@ local commands = {
 ---@param line string full cmdline
 ---@return string[] # completion candidates
 function M.complete(arglead, line)
-  local cmd, args, bang = parse(line)
+  local cmd, args = parse(line)
   if #args > 0 then
     local cmd_info = commands[cmd]
     if not cmd_info or not cmd_info.complete then
       return {}
     end
-    return type(cmd_info.complete) == "function" and cmd_info.complete(args, bang) or cmd_info.complete
+    return type(cmd_info.complete) == "function" and cmd_info.complete(args) or cmd_info.complete
   end
 
-  return list_complete(cmd, vim.tbl_keys(commands))
+  local command_names = vim.tbl_keys(commands)
+  table.sort(command_names)
+  return list_complete(cmd, command_names)
 end
 
 ---@param ctx vim.api.keyset.create_user_command.command_args
@@ -200,7 +200,7 @@ function M.run(ctx)
     return
   end
 
-  cmd.fn({ cmd = cmd_name, args = args, bang = ctx.bang })
+  cmd.fn({ cmd = cmd_name, args = args })
 end
 
 return M

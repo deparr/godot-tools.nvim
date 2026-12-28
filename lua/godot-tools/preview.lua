@@ -45,7 +45,7 @@ function M.scene_file(path, opts)
   vim.keymap.set("n", "q", "<cmd>close<CR>", kopts)
 end
 
----@param bufnr? buffer to preview, defaults to current
+---@param bufnr? integer buffer to preview, defaults to current
 ---@param opts {}?
 function M.scene_buffer(bufnr, opts)
   bufnr = bufnr or 0
@@ -55,7 +55,7 @@ function M.scene_buffer(bufnr, opts)
   end
 
   local buf_name = vim.api.nvim_buf_get_name(bufnr)
-  if vim.fs.ext(buf_name) ~= "tscn" then
+  if not require("godot-tools.util").buf_is_ext(bufnr, "tscn") then
     log.error("cannot preview non-tscn buffer: %s", buf_name)
     return
   end

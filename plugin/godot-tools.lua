@@ -7,7 +7,6 @@ vim.api.nvim_create_user_command("Godot", function(ctx)
   require("godot-tools.cli").run(ctx)
 end, {
   nargs = "+",
-  bang = true,
   complete = function(lead, line)
     return require("godot-tools.cli").complete(lead, line)
   end,

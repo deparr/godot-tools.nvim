@@ -57,4 +57,16 @@ M.open_float = vim.schedule_wrap(function(lines, opts)
   end
 end)
 
+---@param bufnr integer
+---@param ext string
+---@return boolean
+function M.buf_is_ext(bufnr, ext)
+  if not vim.api.nvim_buf_is_valid(bufnr) then
+    return false
+  end
+  local buf_name = vim.api.nvim_buf_get_name(bufnr)
+  local found_ext = vim.fs.ext(buf_name)
+  return ext == found_ext
+end
+
 return M

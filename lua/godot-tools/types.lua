@@ -4,12 +4,11 @@ error "requiring a meta file is a bug"
 ---@class gdtools.Command
 ---@field fn fun(ctx: gdtools.Command.Context) function to run
 ---@field nargs integer number of required arguments
----@field complete (fun(args: string[], bang: boolean): string[]?|string[])? command line completion function or list
+---@field complete ((fun(args: string[]): string[])|string[])? command line completion function or list
 
 ---@class gdtools.Command.Context
 ---@field cmd string
 ---@field args string[]
----@field bang boolean
 
 ---@class gdtools.Resource
 ---@field type string
