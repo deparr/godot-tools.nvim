@@ -132,6 +132,10 @@ local commands = {
         return
       end
       local presets = require("godot-tools.project").runnable_preset_names()
+      if not presets or #presets == 0 then
+        require("godot-tools.log").error("unable to find any export presets")
+        return
+      end
       vim.ui.select(presets, { prompt = "Export a Preset:" }, function(choice)
         if choice then
           require("godot-tools.run").export_runnable(choice)
@@ -142,7 +146,7 @@ local commands = {
     complete = function(args, bang)
       local candidates
       if #args == 1 then
-        local names = require("godot-tools.project").runnable_preset_names()
+        local names = require("godot-tools.project").runnable_preset_names() or {}
         candidates = list_complete(args[1], names)
         candidates = vim
           .iter(candidates)

@@ -72,7 +72,20 @@ function M.runnable_preset_names()
     return
   end
 
-  return vim.tbl_values(presets.runnable_presets)
+  if presets.runnable_presets then
+    return vim.tbl_values(presets.runnable_presets)
+  end
+
+  local runnable = {}
+  local n = 1
+  for k, v in pairs(presets) do
+    if k:match("^preset%.%d+$") and v.runnable then
+      runnable[n] = v.name
+      n = n + 1
+    end
+  end
+
+  return runnable
 end
 
 local watch_state = {
