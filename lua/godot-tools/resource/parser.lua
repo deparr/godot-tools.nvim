@@ -381,7 +381,7 @@ function Parser:take_variant(allowed_num_chars)
       self:expect ":"
       self:skip_while_any(Parser.whitespace)
       local value = self:take_variant(Parser.value_num)
-      if not key then
+      if not value then
         error(("expected dict value at pos %d got nil variant"):format(start))
       end
       entries[n + 1] = { key, value }
