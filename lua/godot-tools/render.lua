@@ -62,18 +62,18 @@ local default_render_opts = {
 ---@param name string node name
 ---@param type string node type
 ---@return boolean
-function should_render_type(opts, name, type)
+local function should_render_type(opts, name, type)
   return opts.show_type == "always" or (opts.show_type == "auto" and name ~= type)
 end
 
 ---@param ctx gdtools.Render.Context
 ---@param node gdtools.Node
 ---@return boolean
-function node_has_connection(ctx, node)
+local function node_has_connection(ctx, node)
   if #ctx.scene.conns == 0 then
     return false
   end
-  local path = ctx.node_path:sub(2)
+  local path = #ctx.node_path > 1 and ctx.node_path:sub(2) or ctx.node_path
   return vim.iter(ctx.scene.conns):fold(false, function(acc, x)
     return acc or x.from == path
   end)
@@ -82,7 +82,7 @@ end
 ---@param ctx gdtools.Render.Context
 ---@param node gdtools.Node
 ---@return string
-function node_indicators(ctx, node)
+local function node_indicators(ctx, node)
   -- todo visible indicators? its already pretty noisy
   local unique = node.values.unique_name_in_owner and M.icons.unique or ""
   local signal = node_has_connection(ctx, node) and M.icons.signal or ""
@@ -96,7 +96,7 @@ end
 ---@param ctx gdtools.Render.Context
 ---@param node gdtools.Node
 ---@return string
-function scene_path(ctx, node)
+local function scene_path(ctx, node)
   if not node.instance or node.instance._tag ~= "call" then
     return ""
   end
@@ -120,7 +120,7 @@ end
 ---@param node gdtools.Node
 ---@param prefix string
 ---@param connector string
-function render_node(ctx, node, prefix, connector)
+local function render_node(ctx, node, prefix, connector)
   local lines = ctx.lines
   local linenr = #lines
   local hls = ctx.hls
@@ -165,6 +165,15 @@ end
 ---@return string[] lines, gdtools.HLSpan[] hl_spans
 function M.scene_tree(scene, opts)
   opts = vim.tbl_deep_extend("force", default_render_opts, opts or {})
+
+  -- this will almost never happen in practice
+  -- godot does not allow you to create a scene without a root from the editor.
+  -- if you delete the root from the tscn file, godot assumes the scene is corrupted
+  -- and removes the tscn file
+  if #scene.nodes == 0 then
+    require("godot-tools.log").error("cannot render scene, it has no nodes")
+    return {}, {}
+  end
 
   local root = nil
   local children = {}
