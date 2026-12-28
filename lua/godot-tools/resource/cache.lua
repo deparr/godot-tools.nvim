@@ -42,7 +42,7 @@ end
 ---@type uv.uv_timer_t
 local timer
 
----@return string[], timer_active boolean
+---@return string[], boolean?
 function M.stats()
   return vim.tbl_keys(entries), timer and (timer:is_active())
 end

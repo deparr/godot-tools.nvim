@@ -18,6 +18,7 @@ function M.load(path, expected_type)
     error(("failed to open file: %s"):format(path))
   end
   local source = f:read "a"
+  f:close()
   local resource = M.load_str(source, expected_type)
   if resource then
     cache.set(path, resource)
@@ -83,7 +84,11 @@ function M.path(real_path)
   end
 
   -- todo this hsould use the found project directory instead of cwd()
-  return "res://" .. vim.fs.relpath(vim.fn.getcwd(), vim.fs.normalize(vim.fs.abspath(real_path)))
+  local root = require("godot-tools.project").root
+  if not root then
+    error("cannot convert paths into res:// paths without a project root")
+  end
+  return "res://" .. vim.fs.relpath(root, vim.fs.normalize(vim.fs.abspath(real_path)))
 end
 
 function M.health_check()
