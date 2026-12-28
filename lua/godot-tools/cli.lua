@@ -162,6 +162,12 @@ local commands = {
       return candidates
     end,
   },
+  status = {
+    fn = function(_ctx)
+      vim.cmd.checkhealth "godot-tools"
+    end,
+    nargs = 0,
+  },
 }
 
 ---@param arglead string
