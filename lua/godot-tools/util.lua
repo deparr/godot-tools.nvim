@@ -8,12 +8,12 @@ M.open_float = vim.schedule_wrap(function(lines, opts)
   opts = opts or {}
 
   local buf = vim.api.nvim_create_buf(false, true)
-  vim.api.nvim_buf_set_lines(buf, 1, -1, false, lines)
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
   vim.bo[buf].modifiable = false
   vim.bo[buf].bufhidden = "wipe"
 
   local max_w = math.floor(vim.o.columns * 0.6)
-  local max_h = math.floor(vim.o.columns * 0.8)
+  local max_h = math.floor(vim.o.lines * 0.8)
   local width = 1
   for _, l in ipairs(lines) do
     width = math.max(width, vim.api.nvim_strwidth(l))
@@ -39,8 +39,8 @@ M.open_float = vim.schedule_wrap(function(lines, opts)
   local close = function()
     vim.api.nvim_win_close(win, true)
   end
-  vim.keymap.set("n", "q", close, { buffer = buf, nowait = true })
-  vim.keymap.set("n", "<esc>", close, { buffer = buf, nowait = true })
+  vim.keymap.set("n", "q", close, { buf = buf, nowait = true })
+  vim.keymap.set("n", "<esc>", close, { buf = buf, nowait = true })
 
   if opts.close_on_focus_loss then
     vim.api.nvim_create_autocmd("WinLeave", {
