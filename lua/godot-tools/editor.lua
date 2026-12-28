@@ -4,12 +4,12 @@ local log = require "godot-tools.log"
 local M = {}
 
 ---@param path string file to open
----@param line string? line to move to
----@param col string? col to move to
-function M.open(path, line, col)
-  local file_name = vim.fn.fnamemodify(path, ":p:.")
-  line = math.max((tonumber(line) or 1), 1)
-  col = math.max((tonumber(col) or 1) - 1, 0)
+---@param line_raw string? line to move to
+---@param col_raw string? col to move to
+function M.open(path, line_raw, col_raw)
+  local file_name = vim.fn.fnameescape(vim.fn.fnamemodify(path, ":p:."))
+  local line = math.max((tonumber(line_raw) or 1), 1)
+  local col = math.max((tonumber(col_raw) or 1) - 1, 0)
   local file_line = math.floor(line)
   local file_col = math.floor(col)
 
@@ -35,6 +35,7 @@ function M.open(path, line, col)
     for _, buf in ipairs(vim.api.nvim_list_bufs()) do
       if vim.api.nvim_buf_is_loaded(buf) then
         local bufname = vim.api.nvim_buf_get_name(buf)
+        bufname = vim.fn.fnamemodify(bufname, ":p:.")
         if file_name == bufname then
           target_buf = buf
           break
