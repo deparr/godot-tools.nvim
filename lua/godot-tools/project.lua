@@ -22,7 +22,7 @@ function M.parse_config_file(path)
   local Parser = require "godot-tools.project.parser"
   local ok, res = pcall(Parser.parse, source)
   if not ok then
-    log.error("project.godot parse error: %s", res)
+    log.error("%s parse error: %s", vim.fs.basename(path), res)
     return
   end
 
