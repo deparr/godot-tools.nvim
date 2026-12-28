@@ -67,6 +67,7 @@ error "requiring a meta file is a bug"
 ---| gdtools.Variant.StringName
 ---| gdtools.Variant.Array
 ---| gdtools.Variant.Dict
+---| gdtools.Variant.Object
 ---| gdtools.Variant.Null
 
 ---@alias gdtools.Variant.Call { _tag: "call", cons: string, args: gdtools.Variant[] }

@@ -15,17 +15,20 @@ end
 
 Parser.whitespace = str2class " \t\r\n"
 Parser.comment_start = str2class "#;"
-Parser.number = str2class "0123456789.-abcdefABCDEFx"
+Parser.number = str2class "0123456789.-+abcdefABCDEFx"
 Parser.pat_ident_start = '^[%w_"]$'
 Parser.pat_ident_cont = "^[%w_%.%/]$"
 Parser.pat_key_cont = "^[%w_%@%.%/]$"
-Parser.pat_num_start = "^[%-%d]$"
+Parser.pat_num_start = "^[%-%+%d]$"
 
 ---@param src string source to parse
 ---@return gdtools.Project.Parser
 function Parser.new(src)
   local parser = setmetatable({}, Parser)
   parser.src = src
+  if parser.src:sub(-1, -1) ~= "\n" then
+    parser.src = parser.src .. "\n"
+  end
   parser.pos = 1
   parser.parsed_root = false
   return parser
@@ -34,7 +37,6 @@ end
 ---@param source string config file source
 ---@return gdtools.GodotConfig
 function Parser.parse(source)
-  local log = require "godot-tools.log"
   local parser = Parser.new(source)
   local conf = {}
   for section in parser:section_stream() do
@@ -46,8 +48,8 @@ end
 function Parser:sections()
   local sections = {}
   local n = 1
-  for section in self:section_strem() do
-    sections[n] = block
+  for section in self:section_stream() do
+    sections[n] = section
     n = n + 1
   end
   return sections
@@ -59,7 +61,7 @@ function Parser:section_stream()
   end
 end
 
----@return gdtools.Project.Parser.Section
+---@return gdtools.Project.Parser.Section?
 function Parser:next()
   self:skip_whitespace()
 
@@ -91,7 +93,7 @@ function Parser:at()
   return self.src:sub(self.pos, self.pos)
 end
 
----@param len integer peek distance
+---@param len integer? peek distance
 ---@return string # the char `len` bytes ahead
 function Parser:peek(len)
   len = len or 1
@@ -210,9 +212,7 @@ function Parser:take_variant()
     cur = self:at()
     while cur ~= '"' do
       if cur == "\\" then
-        if self:peek() == '"' then
-          self:advance()
-        end
+        self:advance()
       end
       self:advance()
       cur = self:at()
@@ -237,7 +237,7 @@ function Parser:take_variant()
     local n = 0
     while not self:eof() and self:at() ~= "]" do
       self:skip_while_any(Parser.whitespace)
-      local var = self:take_variant(Parser.value_num)
+      local var = self:take_variant()
       arr[n + 1] = var
       self:skip_while_any(Parser.whitespace)
       local comma = self:take_if_char ","
@@ -261,14 +261,14 @@ function Parser:take_variant()
     local n = 0
     while not self:eof() and self:at() ~= "}" do
       self:skip_while_any(Parser.whitespace)
-      local key = self:take_variant(Parser.value_num)
+      local key = self:take_variant()
       if not key then
         error(("expected dict key at pos %d got nil variant"):format(start))
       end
       self:skip_while_any(Parser.whitespace)
       self:expect ":"
       self:skip_while_any(Parser.whitespace)
-      local value = self:take_variant(Parser.value_num)
+      local value = self:take_variant()
       if not key then
         error(("expected dict value at pos %d got nil variant"):format(start))
       end
@@ -306,7 +306,7 @@ function Parser:take_variant()
     local n = 0
     while not self:eof() and self:at() ~= ")" do
       self:skip_while_any(Parser.whitespace)
-      local var = self:take_variant(Parser.value_num)
+      local var = self:take_variant()
       args[n + 1] = var
       self:skip_while_any(Parser.whitespace)
       local comma = self:take_if_char ","

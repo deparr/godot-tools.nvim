@@ -14,11 +14,11 @@ end
 
 Parser.whitespace = str2class " \t\r\n"
 Parser.attr_num = str2class "0123456789.-e"
-Parser.value_num = str2class "0123456789.-abcdefABCDEFx"
+Parser.value_num = str2class "0123456789.-+abcdefABCDEFx"
 
 Parser.pat_ident_cont = "^[%w_%/]$"
 Parser.pat_ident_start = "^[_%a]$"
-Parser.pat_attr_num_start = "^[%-%d]$"
+Parser.pat_attr_num_start = "^[%-%+%d]$"
 
 ---@param src string source to parse
 ---@return gdtools.Resource.Parser
@@ -163,7 +163,7 @@ function Parser:at()
   return self.src:sub(self.pos, self.pos)
 end
 
----@param len integer peek distance
+---@param len integer? peek distance
 ---@return string # the char `len` bytes ahead
 function Parser:peek(len)
   len = len or 1
@@ -182,7 +182,7 @@ function Parser:expect(expected)
   self:advance()
 end
 
----@return gdtools.Resource.Parser.Block # next block or nil if at eof
+---@return gdtools.Resource.Parser.Block? # next block or nil if at eof
 function Parser:next()
   self:skip_while_any(Parser.whitespace)
 
@@ -253,10 +253,10 @@ function Parser:take_to_char(char)
   return self:take_to_any({ [char] = true })
 end
 
----@return string span, includes `sent_char`
-function Parser:take_to_any(sent_chars)
+---@return string span includes found sentienl
+function Parser:take_to_any(sentinels)
   local start = self.pos
-  while not self:eof() and not sent_chars[self:at()] do
+  while not self:eof() and not sentinels[self:at()] do
     self:advance()
   end
   if self:eof() then
@@ -324,9 +324,7 @@ function Parser:take_variant(allowed_num_chars)
     cur = self:at()
     while cur ~= '"' do
       if cur == "\\" then
-        if self:peek() == '"' then
-          self:advance()
-        end
+        self:advance()
       end
       self:advance()
       cur = self:at()
@@ -496,5 +494,9 @@ end
 ---@field values table<string, gdtools.Variant>
 ---@field start integer start pos
 ---@field stop integer end pos, includes trailng whitespace
+
+---@alias gdtools.Resource.Parser.Block.Attrs table<string, gdtools.Variant>
+---@alias gdtools.Resource.Parser.Block.Values table<string, gdtools.Variant>
+
 
 return Parser
