@@ -20,8 +20,8 @@ M.defs = {
   },
   common = {
     GDToolsNodeType = { link = "Comment", default = true },
-    GDToolsNodeIndicator = { link = "Normal", default = true },
-    GDToolsSceneTreeNormal = { link = "Normal", default = true },
+    GDToolsNodeIndicator = { fg = "fg", default = true },
+    GDToolsSceneTreeNormal = { fg = "fg", default = true },
     GDToolsSceneTreeRelLine = { link = "WinSeparator", default = true },
   },
 }
