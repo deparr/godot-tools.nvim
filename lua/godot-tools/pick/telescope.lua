@@ -8,7 +8,7 @@ function M.pick_tscn(callback, opts)
   local actions = require "telescope.actions"
   local action_state = require "telescope.actions.state"
   local root = require("godot-tools.project").root
-  local ts_opts = vim.tbl_extend("force", { default_text = opts.query, cwd = root }, opts.picker_opts or {})
+  local ts_opts = vim.tbl_deep_extend("force", { default_text = opts.query, cwd = root }, opts.picker_opts or {})
 
   local previewer
   if opts.rich_preview then

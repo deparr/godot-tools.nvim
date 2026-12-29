@@ -21,7 +21,7 @@ function M.pick_tscn(callback, opts)
     end
   end
 
-  local pick_opts = vim.tbl_extend("force", {
+  local pick_opts = vim.tbl_deep_extend("force", {
     title = "Find Scene",
     format = "file",
     pattern = opts.query,

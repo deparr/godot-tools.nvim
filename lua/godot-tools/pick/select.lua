@@ -27,7 +27,7 @@ function M.pick_tscn(callback, opts)
     end
   end
 
-  local sel_opts = vim.tbl_extend("keep", opts.picker_opts or {}, { prompt = "Find Scene:" })
+  local sel_opts = vim.tbl_deep_extend("keep", opts.picker_opts or {}, { prompt = "Find Scene:" })
   vim.ui.select(items, sel_opts, function(selection)
     if selection then
       callback(selection)
