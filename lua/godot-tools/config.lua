@@ -40,10 +40,7 @@ local M = {}
 function M.setup(opts)
   opts = opts or {}
   opts = vim.tbl_deep_extend("keep", opts, default_config)
-
-  if opts.setup then
-    opts.setup = nil
-  end
+  opts.setup = nil
 
   for k, v in pairs(opts) do
     M[k] = v
