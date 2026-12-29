@@ -10,6 +10,9 @@ error "requiring a meta file is a bug"
 ---@field cmd string
 ---@field args string[]
 
+--- These mirror godot-tools.pick.<backend> module names, and must be kept in sync
+---@alias gdtools.Pick.Backend "telescope"|"snacks"|"fzf-lua"|"mini"|"select"|"auto"
+
 ---@class gdtools.Resource
 ---@field type string
 ---@field format integer

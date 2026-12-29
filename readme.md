@@ -81,7 +81,7 @@ i.e. if you don't want to use a feature, it isn't loaded by default.
 -- tools for interacting with the godot editor
 "godot-tools.editor"
 
--- wrappers for godot cli commands
+-- wrappers for godot cli
 "godot-tools.run"
 
 -- tools for loading resource/scene files
@@ -92,6 +92,9 @@ i.e. if you don't want to use a feature, it isn't loaded by default.
 
 -- wrappers around godot-tools.render to open renders in splits/floats
 "godot-tools.preview"
+
+-- integrations with various picker plugins
+"godot-tools.pick"
 
 -- integrations with blink.cmp
 "godot-tools.blink"

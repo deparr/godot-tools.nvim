@@ -83,7 +83,6 @@ function M.path(real_path)
     error(("%s is already a uid"):format(real_path)) -- error, this is a bug
   end
 
-  -- todo this hsould use the found project directory instead of cwd()
   local root = require("godot-tools.project").root
   if not root then
     error("cannot convert paths into res:// paths without a project root")

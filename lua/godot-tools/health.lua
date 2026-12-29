@@ -12,6 +12,9 @@ function M.check()
 
   vim.health.start "Resources"
   require("godot-tools.resource").health_check()
+
+  vim.health.start "Pick"
+  require("godot-tools.pick").health_check()
 end
 
 return M

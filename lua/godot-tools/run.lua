@@ -14,7 +14,7 @@ M.state = {
   console_buf = -1,
   ---@type integer
   console_win = -1,
-  ---@type table<number, { argv: string[], pid: integer, id: integer }
+  ---@type table<number, { argv: string[], pid: integer, id: integer }>
   jobs = {},
 }
 
@@ -172,16 +172,16 @@ end
 
 function M.health_check()
   if vim.fn.executable(config.run.bin) == 0 then
-    vim.health.warn(("'%s' is not executable."):format(config.run.bin))
+    vim.health.warn(("`%s` is not executable."):format(config.run.bin))
   else
-    vim.health.ok(("%s is executable"):format(config.run.bin))
+    vim.health.ok(("`%s` is executable"):format(config.run.bin))
   end
 
   if config.run.bin_console ~= config.run.bin then
     if vim.fn.executable(config.run.bin_console) == 0 then
-      vim.health.warn(("'%s' is not executable."):format(config.run.bin_console))
+      vim.health.warn(("`%s` is not executable."):format(config.run.bin_console))
     else
-      vim.health.ok(("%s is executable"):format(config.run.bin_console))
+      vim.health.ok(("`%s` is executable"):format(config.run.bin_console))
     end
   end
 

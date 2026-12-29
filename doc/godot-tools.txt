@@ -59,8 +59,18 @@ NOTE: You do not need to call `setup` to use the default config.
         project = {
             auto_watch = false,
         },
+        pick = {
+            -- "auto"|"telescope"|"snacks"|"fzf_lua"|"mini"|"select"
+            backend = "auto",
+        },
     })
 <
+
+`pick.backend` determines which plugin is used for |godot-tools.pick|
+functions. With "auto", the first available picker is used, checked in the
+following order:
+
+    telescope.nvim, snacks.nvim, fzf-lua, mini.pick, |vim.ui.select()|
 
 ------------------------------------------------------------------------------
 COMMANDS                                         *:Godot* *godot-tools-commands*
@@ -155,6 +165,13 @@ Intended to be called by the Godot editor as a `--remote-send` rpc call,
 not directly by users.
 See |godot-tools-godot-setup|.
 Equivalent to |godot-tools-editor.open|.
+
+                                                                 *:Godot_status*
+>vim
+    :Godot status
+<
+Check the current config and plugin state.
+Equivalent to `:checkhealth godot-tools.nvim`
 
 ------------------------------------------------------------------------------
 EDITOR                                                      *godot-tools-editor*
@@ -310,6 +327,36 @@ scene_tree({scene}, {opts}): string[], gdtools.HLSpan[]
     Return: ~
       • `string[]` rendered lines
       • `gdtools.HLSpan[]` highlight regions
+
+------------------------------------------------------------------------------
+PICK                                                          *godot-tools-pick*
+
+The pick module provides pickers for various Godot objects through
+integration with existing picker plugins.
+
+Available backends:
+- telescope.nvim
+- snacks.nvim
+- fzf-lua
+- mini.nvim
+- vim.ui.select
+
+See |godot-tools-config| for details on selecting a backend.
+
+                                                        *godot-tools-pick.scene*
+scene({callback}, {opts})
+    Pick a tscn file from the project, calling {callback} on the result.
+
+    Parameters: ~
+      • {callback} (`fun(ref: gdtools.Ref, path: string)`) callback
+      • {opts}     (`gdtools.Pick.scene_opts?`) pick options
+                   accepts the following keys:
+                    • rich_preview: boolean
+                    • force_uid: boolean
+                    • query: string
+                    • backend: gdtools.Pick.Backend
+                    • preview_opts: gdtools.Render.opts
+                    • picker_opts: table
 
 ------------------------------------------------------------------------------
 GODOT SETUP                                            *godot-tools-godot-setup*

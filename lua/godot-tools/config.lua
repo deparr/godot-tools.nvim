@@ -10,12 +10,16 @@ local default_config = {
   project = {
     auto_watch = false,
   },
+  pick = {
+    backend = "auto",
+  },
 }
 
 ---@class gdtools.Config
 ---@field run gdtools.Config.Run
 ---@field editor gdtools.Config.Editor
 ---@field project gdtools.Config.Project
+---@field pick gdtools.Config.Pick
 local M = {}
 
 ---@class gdtools.Config.Run
@@ -27,7 +31,10 @@ local M = {}
 ---@field listen_addr string where to listen for remote events, can be an ip addr or named pipe
 
 ---@class gdtools.Config.Project
----@field auto_watch boolean whether to start a libuv on project.godot
+---@field auto_watch boolean whether to start a libuv event on project.godot
+
+---@class gdtools.Config.Pick
+---@field backend gdtools.Pick.Backend
 
 ---@param opts gdtools.Config? user supplied config
 function M.setup(opts)
@@ -41,6 +48,7 @@ function M.setup(opts)
   for k, v in pairs(opts) do
     M[k] = v
   end
+  require("godot-tools.pick").setup()
 end
 
 setmetatable(M, {

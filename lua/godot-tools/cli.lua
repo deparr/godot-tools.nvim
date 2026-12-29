@@ -66,9 +66,9 @@ local commands = {
   },
   run = {
     fn = function(ctx)
+      -- todo match behavior of preview
       if #ctx.args < 1 then
-        -- todo this should be a generic 'find' module
-        require("godot-tools.telescope").find_tscn(require("godot-tools.run").scene, { rich_preview = true })
+        require("godot-tools.pick").scene(require("godot-tools.run").scene, { rich_preview = true })
         return
       end
       local arg = ctx.args[1] or ""
@@ -102,13 +102,11 @@ local commands = {
         return
       end
 
-      require("godot-tools.telescope").find_tscn(function(ref)
-        local selection = ref.path or error "this is gonna be annoying to fix 😜"
-        selection = selection:sub(#"res://" + 1)
+      require("godot-tools.pick").scene(function(_, selection)
         local bufnr = vim.fn.bufadd(vim.fs.normalize(selection))
         vim.api.nvim_win_set_buf(0, bufnr)
         require("godot-tools.preview").scene_file(selection)
-      end, nil, { default_text = path })
+      end, { query = path })
     end,
     nargs = 0,
     complete = function(args)
