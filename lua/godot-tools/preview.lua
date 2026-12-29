@@ -64,4 +64,37 @@ function M.scene_buffer(bufnr, opts)
   M.scene_file(path, opts)
 end
 
+--- Returns a function that will render `path` into `bufnr`
+--- Renders are cached, so repeated calls are quick
+---@param opts gdtools.Render.opts?
+---@return fun(bufnr: integer, path: string)
+function M.buf_scene_previewer(opts)
+  local render = require "godot-tools.render"
+  local cache = {}
+  opts = opts or {}
+
+  return function(bufnr, path)
+    path = vim.fs.normalize(path, { _fast = true })
+    if not cache[path] then
+      local scene = require("godot-tools.resource").load_scene(path)
+      if not scene then
+        cache[path] = { rendered = { "failed to parse " .. path }, hl_spans = {} }
+      else
+        local lines, hl_spans = render.scene_tree(scene, opts)
+        cache[path] = { rendered = lines, hl_spans = hl_spans }
+      end
+    end
+
+    local cached = cache[path]
+    vim.api.nvim_buf_clear_namespace(bufnr, render.ns_id, 0, -1)
+    vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, cached.rendered)
+    for _, hl in ipairs(cached.hl_spans) do
+      vim.api.nvim_buf_set_extmark(bufnr, render.ns_id, hl.line, hl.col_beg, {
+        end_col = hl.col_end,
+        hl_group = hl.group,
+      })
+    end
+  end
+end
+
 return M
