@@ -66,15 +66,22 @@ local commands = {
   },
   run = {
     fn = function(ctx)
-      -- todo match behavior of preview
-      if #ctx.args < 1 then
-        require("godot-tools.pick").scene(require("godot-tools.run").scene, { rich_preview = true })
+      local arg = ctx.args[1]
+      if arg and (vim.fs.ext(arg) == "tscn" or vim.startswith(arg, "uid://")) then
+        local ref = vim.startswith(arg, "uid://") and { uid = arg }
+          or { path = require("godot-tools.resource").path(arg) }
+        require("godot-tools.run").scene(ref)
         return
       end
-      local arg = ctx.args[1] or ""
-      local ref = vim.startswith(arg, "uid://") and { uid = arg }
-        or { path = require("godot-tools.resource").path(arg) }
-      require("godot-tools.run").scene(ref)
+
+      if not arg and require("godot-tools.util").buf_is_ext(0, "tscn") then
+        local bufname = vim.api.nvim_buf_get_name(0)
+        local path = require("godot-tools.resource").path(bufname)
+        require("godot-tools.run").scene({ path = path })
+        return
+      end
+
+      require("godot-tools.pick").scene(require("godot-tools.run").scene, { query = arg, rich_preview = true })
     end,
     nargs = 0,
     complete = function(args)

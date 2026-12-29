@@ -88,14 +88,17 @@ Runs the project's main scene. Equivalent to |godot-tools-run.main|.
 >vim
     :Godot run
 <
-With no arguments, `run` opens a picker of `tscn` files and runs the
-selected file.
+With no arguments, `run` runs the `tscn` file in the current buffer.
+
+If the current buffer is not a `tscn` file, a picker is opened
+to select one.
 
 >vim
     :Godot run {ref}
 <
-Runs the scene specified by {ref}. {ref} can be a regular path,
-godot `res://` path, or godot `uid://`.
+If {ref} is a `tscn` file or `uid://`, run that scene.
+Otherwise, a `tscn` file picker is opened with {ref} as the initial query.
+
 Equivalent to |godot-tools-run.scene|.
 
                                                                   *:Godot_rerun*
